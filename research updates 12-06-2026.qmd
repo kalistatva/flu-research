@@ -332,16 +332,28 @@ peaks_sg_opt <- flu_sg_opt |>
 head(peaks_sg_opt)
 
 peak_plot_sg(flu_sg_opt, peaks_sg_opt, "Virginia", "2025-2026")
+flu_sg_opt |> filter(location_name == "Virginia", 
+                     season == "2025-2026") |> 
+  select(location_name, season, n, p) |> unique()
+
 peak_plot_sg(flu_sg_opt, peaks_sg_opt, "Wyoming", "2025-2026")
+flu_sg_opt |> filter(location_name == "Wyoming", 
+                     season == "2025-2026") |> 
+  select(location_name, season, n, p) |> unique()
+
 peak_plot_sg(flu_sg_opt, peaks_sg_opt, "Alaska", c("2022-2023", "2023-2024")) +
   geom_vline(xintercept = as.Date("2023-10-07"))
+flu_sg_opt |> filter(location_name == "Alaska", 
+                     season %in% c("2022-2023", "2023-2024")) |> 
+  select(location_name, season, n, p) |> unique()
 ```
 
-
+Based on these visualizations, it looks like the model, while better at capturing individual peaks and approximating the peak weekly rate, may be overfitting onto the data. There's a wide range of possible parameters across states/seasons based on the optimization; setting a higher threshold for $n$ (window size) may be helpful.
 
 ### appendix
 
 #### resources used
+
 - [Stanford for LOOCV](https://web.stanford.edu/class/stats202/notes/Resampling/LOOCV.html)
 - [Intro to Savitzky-Golay](https://medium.com/pythoneers/introduction-to-the-savitzky-golay-filter-a-comprehensive-guide-using-python-b2dd07a8e2ce)
 - [The Epidemiologist R Handbook](https://www.epirhandbook.com/en/)
@@ -395,4 +407,3 @@ choropleth_maps <- sapply(seasons[1:5], peak_flu_choropleth)
 
 choropleth_maps
 ```
-
