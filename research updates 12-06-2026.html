@@ -360,7 +360,7 @@ date (1): date
 <h3 class="anchored" data-anchor-id="other-smoothing-methods-12-06-2026">other smoothing methods (12-06-2026)</h3>
 <section id="savitzky-golay-filter" class="level4">
 <h4 class="anchored" data-anchor-id="savitzky-golay-filter">Savitzky-Golay filter</h4>
-<p>Here, I used a Savitzky-Golay filter to identify peaks, which has two parameters: polynomial order (p) and window size (n). I set the parameters to 11 for window size and 3 for polynomial degree, which led to narrower peaks than the LOESS model and better identification of peaks early/late in a season. I used <a href="https://medium.com/pythoneers/introduction-to-the-savitzky-golay-filter-a-comprehensive-guide-using-python-b2dd07a8e2ce">this article</a> to get started with the filter.</p>
+<p>Here, I used a Savitzky-Golay filter to identify peaks, which has two parameters: polynomial order (<span class="math inline">\(p\)</span>) and window size (<span class="math inline">\(n\)</span>). I set the parameters to 11 for window size and 3 for polynomial degree, which led to narrower peaks than the LOESS model and better identification of peaks early/late in a season. I used <a href="https://medium.com/pythoneers/introduction-to-the-savitzky-golay-filter-a-comprehensive-guide-using-python-b2dd07a8e2ce">this article</a> to get started with the filter.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -453,7 +453,7 @@ date (1): date
 </section>
 <section id="optimizing-the-savitzky-golay-filter" class="level4">
 <h4 class="anchored" data-anchor-id="optimizing-the-savitzky-golay-filter">Optimizing the Savitzky-Golay filter</h4>
-<p>In order to quantitatively optimize the filter, I used leave-one-out cross-validation (LOOCV), trying to find the parameters (p, n) that minimized the LOOCV RMSE (only considering interior points). Note that the RMSE calculation only includes interior points (where the whole Savitzky-Golay polynomial at a point is included), meaning it is biased towards larger windows.</p>
+<p>In order to quantitatively optimize the filter, I used leave-one-out cross-validation (LOOCV), trying to find the parameters <span class="math inline">\((n, p)\)</span> that minimized the LOOCV RMSE (only considering interior points). Note that the RMSE calculation only includes interior points (where the whole Savitzky-Golay polynomial at a point is included), meaning it is biased towards larger windows.</p>
 <p>I’m not entirely sure if this is meaningful, but Gemini suggested using a Ljung-Box test to filter out overly autocorrelated residuals. Much of the time this was not possible, but when it was, filters that led to a <span class="math inline">\(p &gt; 0.01\)</span> for the Ljung-Box test were favored. The table below shows the optimized parameters for state/season, and the visualizations show some samples these parameters being applied to identify peaks.</p>
 <div class="cell">
 <details class="code-fold">

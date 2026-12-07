@@ -158,7 +158,7 @@ peak_plot("Alaska", c("2022-2023", "2023-2024")) +
 
 #### Savitzky-Golay filter
 
-Here, I used a Savitzky-Golay filter to identify peaks, which has two parameters: polynomial order (p) and window size (n). I set the parameters to 11 for window size and 3 for polynomial degree, which led to narrower peaks than the LOESS model and better identification of peaks early/late in a season. I used [this article](https://medium.com/pythoneers/introduction-to-the-savitzky-golay-filter-a-comprehensive-guide-using-python-b2dd07a8e2ce) to get started with the filter.
+Here, I used a Savitzky-Golay filter to identify peaks, which has two parameters: polynomial order ($p$) and window size ($n$). I set the parameters to 11 for window size and 3 for polynomial degree, which led to narrower peaks than the LOESS model and better identification of peaks early/late in a season. I used [this article](https://medium.com/pythoneers/introduction-to-the-savitzky-golay-filter-a-comprehensive-guide-using-python-b2dd07a8e2ce) to get started with the filter.
 
 ```{r}
 #| label: savitzky-golay-peaks
@@ -217,7 +217,7 @@ peak_plot_sg(flu_sg, state_peaks_sg, "Alaska", c("2022-2023", "2023-2024")) +
 
 #### Optimizing the Savitzky-Golay filter
 
-In order to quantitatively optimize the filter, I used leave-one-out cross-validation (LOOCV), trying to find the parameters (p, n) that minimized the LOOCV RMSE (only considering interior points). Note that the RMSE calculation only includes interior points (where the whole Savitzky-Golay polynomial at a point is included), meaning it is biased towards larger windows.
+In order to quantitatively optimize the filter, I used leave-one-out cross-validation (LOOCV), trying to find the parameters $(n, p)$ that minimized the LOOCV RMSE (only considering interior points). Note that the RMSE calculation only includes interior points (where the whole Savitzky-Golay polynomial at a point is included), meaning it is biased towards larger windows.
 
 I'm not entirely sure if this is meaningful, but Gemini suggested using a Ljung-Box test to filter out overly autocorrelated residuals. Much of the time this was not possible, but when it was, filters that led to a $p > 0.01$ for the Ljung-Box test were favored. The table below shows the optimized parameters for state/season, and the visualizations show some samples these parameters being applied to identify peaks.
 
