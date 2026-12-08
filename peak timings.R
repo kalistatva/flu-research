@@ -48,3 +48,5 @@ flu_seasons <- unique(flu_data$season)
 peaks2526 <- sapply(state_list, function(extract) { 
   peaks(extract, szn = "2025-2026")})
 names(peaks2526) <- state_list
+
+print("test")
