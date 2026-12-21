@@ -1,3 +1,11 @@
+
+# Quarto cache & local config
+/.quarto/
+/_*.local
+*_cache/
+*_files/
+**/*.quarto_ipynb
+
 # Mac system files
 .DS_store
 
