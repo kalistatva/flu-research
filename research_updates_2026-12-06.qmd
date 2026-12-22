@@ -3,7 +3,6 @@ title: "Research Updates 12-06-2026"
 author: "Nishorgo Sarkar"
 format: html
 toc: true
-editor: visual
 ---
 
 ### packages and data cleanup

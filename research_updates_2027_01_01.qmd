@@ -1,0 +1,73 @@
+---
+title: "research updates 2027-01-01"
+format: html
+toc: true
+toc-location: left
+---
+
+# data/package import and cleanup
+
+```{r}
+#| label: setup
+#| output: false
+# install.packages("pacman")
+library(pacman)
+p_load(
+    tidyverse, rio, here, zoo, skimr, # basic data wrangling/pipeline tools
+    cowplot, ggthemes, fishualize, # data visualization supports for ggplot2
+    sf, tigris, # GIS visualizations
+    pracma, # mathematical tools and model fitting
+    tinytex # LaTeX rendering
+)
+```
+
+```{r}
+#| label: data-import-and-cleanup
+flu_data <- import("https://raw.githubusercontent.com/cdcepi/FluSight-forecast-hub/refs/heads/main/target-data/target-hospital-admissions.csv")
+flu_data_original <- flu_data
+
+flu_data <- flu_data |>
+    mutate(
+        epiwk = lubridate::epiweek(date),
+        epiyr = lubridate::epiyear(date),
+        season = case_when(
+            epiwk >= 40 ~ str_c(as.character(epiyr), str_sub(as.character(epiyr+1), 3L, 4L), sep = "-"),
+            epiwk < 40 ~ str_c(as.character(epiyr - 1), str_sub(as.character(epiyr), 3L, 4L), sep = "-"),
+            .default = NA_character_
+        ),
+    ) |>
+        rename(weekly_admits = value) |>
+        relocate(epiyr, epiwk, .after = date)
+
+skimr::skim(flu_data)
+```
+
+# most recent models
+
+The first model used was a simple LOESS curve, initially with a span of $\alpha = 0.4$. Here, a bandwidth of $\alpha = 0.3$ is applied; both of these parameter values are arbitrary.
+
+```{r}
+flu_data <- flu_data |>
+    group_by(location_name, season) |>
+    arrange(date) |>
+    mutate(
+        time_index = row_number(),
+        loess_smoothed = predict(loess(weekly_rate ~ time_index, span = 0.4, na.action = na.exclude))
+        ) |>
+    ungroup() |>
+    relocate(time_index, .after = date)
+
+flu_data |>
+    filter(location_name == "Virginia", season == "2025-26") |>
+    ggplot(mapping = aes(x = date, y = weekly_admits)) +
+    geom_point(size = 0.5) +
+    geom_smooth(
+        method = "loess", span = 0.3,
+        linewidth = 0.7, color = "maroon", fill = "maroon", alpha = 0.2
+    ) +
+    labs(
+        x = "Date",
+        y = "Hospitalizations by week",
+        title = "Weekly influenza hospitalizations in Virginia, 2025-26"
+    )
+```
