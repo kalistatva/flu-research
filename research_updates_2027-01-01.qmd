@@ -13,10 +13,11 @@ toc-location: left
 # install.packages("pacman")
 library(pacman)
 p_load(
-    tidyverse, rio, here, zoo, skimr, # basic data wrangling/pipeline tools
-    cowplot, ggthemes, fishualize, # data visualization supports for ggplot2
+    rio, here, # data import
+    tidyverse, zoo, skimr, janitor, # data wrangling/pipeline
+    cowplot, ggthemes, fishualize, flextable, # data visualization
     sf, tigris, # GIS visualizations
-    pracma, # mathematical tools and model fitting
+    pracma, rstatix, # mathematical tools and model fitting
     tinytex # LaTeX rendering
 )
 ```
@@ -31,8 +32,8 @@ flu_data <- flu_data |>
         epiwk = lubridate::epiweek(date),
         epiyr = lubridate::epiyear(date),
         season = case_when(
-            epiwk >= 40 ~ str_c(as.character(epiyr), str_sub(as.character(epiyr+1), 3L, 4L), sep = "-"),
-            epiwk < 40 ~ str_c(as.character(epiyr - 1), str_sub(as.character(epiyr), 3L, 4L), sep = "-"),
+            epiwk >= 40 ~ str_glue('{as.character(epiyr)}-{str_sub(as.character(epiyr+1), 3L, 4L)}'),
+            epiwk < 40 ~ str_glue('{as.character(epiyr - 1)}-{str_sub(as.character(epiyr), 3L, 4L)}'),
             .default = NA_character_
         ),
     ) |>
@@ -47,6 +48,10 @@ skimr::skim(flu_data)
 The first model used was a simple LOESS curve, initially with a span of $\alpha = 0.4$. Here, a bandwidth of $\alpha = 0.3$ is applied; both of these parameter values are arbitrary.
 
 ```{r}
+#| label: model-build-and-plot-functions
+
+
+
 flu_data <- flu_data |>
     group_by(location_name, season) |>
     arrange(date) |>
