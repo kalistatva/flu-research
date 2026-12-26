@@ -1,1 +1,1 @@
-This repository (to start) includes R scripts and maps/plots related to flu forecasting research projects, with the goal of producing a working flu forecasting model for the 2026-27 flu season.
+This repository includes various models, maps, and plots, with the goal of accurately modeling and forecasting flu seasons using data from the CDC FluSight initiative.
